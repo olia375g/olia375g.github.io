@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscar's Portfolio</title>
+<meta name="claude:search" content="A minimal, professional personal portfolio website for Oscar Li, a game developer. Plain typographic layout with a name heading, a short introduction, a ruled list of projects, including a team game, linking to GitHub, an about section, contact details and a small square clicker game beside the name with a white ripple on each click. Black text on white with a single dark blue for links; similar to a simple resume or CV website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE formal and quiet: a professional's personal site
+   IDEA a well-set CV page: ruled sections, labels in a left column
+   PICTURE none; the project list itself carries the page
+   COLOUR white, near-black ink, grey for secondary text, one dark blue for links; night #111
+   TYPE Inter throughout, weight contrast only
+   LAYOUT narrow measure; section label left, content right; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#ececec);--mute:light-dark(#62646a,#9b9ea6);--rule:light-dark(#e3e4e7,#2a2c31);--link:light-dark(#1f4e8c,#86b2ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.page{max-width:880px;margin:0 auto;padding:clamp(40px,7vw,96px) max(5vw,16px) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+header nav{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}
+header nav a{color:var(--mute);text-decoration:none;padding:6px 0}
+header nav a:hover{color:var(--ink)}
+.brand{font-weight:600;font-size:15px}
+.intro{padding:clamp(40px,6vw,72px) 0 clamp(32px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 48px;align-items:start}
+.clicker{display:flex;flex-direction:column;align-items:center;gap:8px}
+.sq{position:relative;overflow:hidden;width:clamp(150px,20vw,190px);aspect-ratio:1;border:1px solid #2a2c31;border-radius:14px;background:#111214;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .06s}
+.sq:active{transform:scale(.97)}
+.sq .num{font-size:clamp(34px,4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.sq .lbl{font-size:14px;color:#b9bcc4;position:relative;z-index:1}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%) scale(0);pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.creset{font:500 13px/1 Inter,sans-serif;min-height:36px;padding:8px 12px;border:0;background:transparent;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.creset:hover{color:var(--ink)}
+@media (max-width:560px){.intro{grid-template-columns:minmax(0,1fr)}.clicker{align-items:flex-start}}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0 0 8px}
+.role{font-size:19px;color:var(--mute);margin:0 0 24px}
+.intro p.lede{margin:0;max-width:36em;font-size:18px}
+</style>
+<header>
+  <span class="brand">Oscar Li</span>
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<section class="intro">
+  <div>
+  <h1>Oscar Li</h1>
+  <p class="role">Game developer</p>
+  <p class="lede">I build games and the code behind them. I am currently building Urbania, a fantasy RPG set on the UIUC campus, in Godot with my CS 196 team. My projects and source code are available on <a href="https://github.com/olia375g">GitHub</a>.</p>
+  </div>
+  <div class="clicker">
+    <button class="sq" id="clickBtn" type="button" aria-label="Click to add one">
+      <span class="num" id="clicks" aria-live="polite">0</span>
+      <span class="lbl">clicks</span>
+    </button>
+    <button class="creset" id="clickReset" type="button">Reset</button>
+  </div>
+</section>
+
+<style>
+.sec{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px 40px;padding:36px 0;border-top:1px solid var(--rule)}
+.sec h2{font-size:15px;font-weight:600;margin:4px 0 0;letter-spacing:0}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:0 0 24px;margin:0 0 24px;border-bottom:1px solid var(--rule)}
+.list li:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.list h3{font-size:18px;font-weight:600;margin:0}
+.status{font-size:14px;color:var(--mute);white-space:nowrap}
+.list p{margin:6px 0 8px;color:var(--mute);max-width:36em}
+.list a{font-size:15px;font-weight:500}
+.list p.mine{color:var(--ink);margin-top:0}
+.sec p{margin:0 0 14px;max-width:36em}
+.facts{margin:20px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 32px;font-size:16px}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0}
+@media (max-width:640px){.sec{grid-template-columns:minmax(0,1fr);gap:14px}.facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dd{margin-bottom:10px}}
+</style>
+<section class="sec" id="work">
+  <h2>Work</h2>
+  <ul class="list">
+    <li>
+      <div class="row"><h3>Urbania</h3><span class="status">Team project · In progress</span></div>
+      <p>A fantasy RPG set on the University of Illinois Urbana-Champaign campus, built in Godot by my CS 196 team. Development is ongoing and the source code is public.</p>
+      <p class="mine"><strong>My role:</strong> the 3D assets and their placement on the world map.</p>
+      <a href="https://github.com/CS196Illinois/FA26-Group13">View source on GitHub</a>
+    </li>
+    <li>
+      <div class="row"><h3>GitHub repositories</h3><span class="status">Ongoing</span></div>
+      <p>All of my projects, code and files.</p>
+      <a href="https://github.com/olia375g">github.com/olia375g</a>
+    </li>
+  </ul>
+</section>
+
+<section class="sec" id="about">
+  <h2>About</h2>
+  <div>
+    <p>I am a game developer who learns by building. My current focus is Urbania, the Godot game my team is building in CS 196, which we are developing in the open on GitHub.</p>
+    <dl class="facts">
+      <dt>Focus</dt><dd>Game development</dd>
+      <dt>Engine</dt><dd>Godot</dd>
+      <dt>Role</dt><dd>3D assets and world map placement</dd>
+      <dt>Tools</dt><dd>Git, GitHub</dd>
+    </dl>
+  </div>
+</section>
+
+<style>
+.contact dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 32px}
+.contact dt{color:var(--mute)}
+.contact dd{margin:0;overflow-wrap:anywhere}
+.copy{margin-left:12px;font:500 14px/1 Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:6px;padding:8px 12px;min-height:36px;cursor:pointer;vertical-align:middle}
+.copy:hover{border-color:var(--ink)}
+#copied{font-size:14px;color:var(--mute);min-height:1.4em;margin:10px 0 0}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;font-size:14px;color:var(--mute)}
+@media (max-width:640px){.contact dl{grid-template-columns:minmax(0,1fr);gap:0}.contact dd{margin-bottom:12px}.copy{margin:8px 0 0;display:block}}
+</style>
+<section class="sec contact" id="contact">
+  <h2>Contact</h2>
+  <div>
+    <dl>
+      <dt>Email</dt><dd><a href="mailto:oli@illinois.edu">oli@illinois.edu</a><button class="copy" id="copy" type="button">Copy</button></dd>
+      <dt>GitHub</dt><dd><a href="https://github.com/olia375g">github.com/olia375g</a></dd>
+    </dl>
+    <p id="copied" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>© <span id="yr"></span> Oscar Li</footer>
+</main>
+
+<script>
+{
+  const copy=document.getElementById('copy'),msg=document.getElementById('copied');
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('oli@illinois.edu');msg.textContent='Email address copied.'}catch(e){msg.textContent='Copying is blocked here. The address is shown above.'}});
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  const out=document.getElementById('clicks');
+  let n=0;
+  try{n=parseInt(localStorage.getItem('oscar-clicks')||'0',10)||0}catch(e){}
+  const show=()=>{out.textContent=n.toLocaleString();try{localStorage.setItem('oscar-clicks',String(n))}catch(e){}};
+  show();
+  const sq=document.getElementById('clickBtn');
+  sq.addEventListener('click',e=>{
+    n++;show();
+    const r=sq.getBoundingClientRect();
+    const x=e.clientX&&e.clientY?e.clientX-r.left:r.width/2, y=e.clientX&&e.clientY?e.clientY-r.top:r.height/2;
+    const size=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y))*2;
+    const rp=document.createElement('span');rp.className='ripple';
+    rp.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+    sq.appendChild(rp);rp.addEventListener('animationend',()=>rp.remove());
+    setTimeout(()=>rp.remove(),900);
+  });
+  document.getElementById('clickReset').addEventListener('click',()=>{n=0;show()});
+}
+</script>
+</body>
+</html>
