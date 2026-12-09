@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oscar's Portfolio</title>
-<meta name="claude:search" content="A minimal, professional personal portfolio website for Oscar Li, a game developer. Plain typographic layout with a name heading, a short introduction, a ruled list of projects, including a team game, linking to GitHub, an about section, contact details and a small square clicker game beside the name with a white ripple on each click. Black text on white with a single dark blue for links; similar to a simple resume or CV website.">
+<meta name="claude:search" content="A minimal, professional personal portfolio website for Oscar Li, a game developer. Plain typographic layout with a name heading, a short introduction, a ruled list of projects, including a team game, linking to GitHub, an about section, contact details and a small square clicker game beside the name with a white ripple on each click, upgrades, auto-clickers and milestones. Black text on white with a single dark blue for links; similar to a simple resume or CV website.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -36,8 +36,8 @@ header nav a{color:var(--mute);text-decoration:none;padding:6px 0}
 header nav a:hover{color:var(--ink)}
 .brand{font-weight:600;font-size:15px}
 .intro{padding:clamp(40px,6vw,72px) 0 clamp(32px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 48px;align-items:start}
-.clicker{display:flex;flex-direction:column;align-items:center;gap:8px}
-.sq{position:relative;overflow:hidden;width:clamp(150px,20vw,190px);aspect-ratio:1;border:1px solid #2a2c31;border-radius:14px;background:#111214;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .06s}
+.clicker{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:clamp(170px,20vw,200px)}
+.sq{position:relative;overflow:hidden;width:100%;aspect-ratio:1;border:1px solid #2a2c31;border-radius:14px;background:#111214;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .06s}
 .sq:active{transform:scale(.97)}
 .sq .num{font-size:clamp(34px,4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;position:relative;z-index:1}
 .sq .lbl{font-size:14px;color:#b9bcc4;position:relative;z-index:1}
@@ -45,7 +45,18 @@ header nav a:hover{color:var(--ink)}
 @keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 .creset{font:500 13px/1 Inter,sans-serif;min-height:36px;padding:8px 12px;border:0;background:transparent;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .creset:hover{color:var(--ink)}
-@media (max-width:560px){.intro{grid-template-columns:minmax(0,1fr)}.clicker{align-items:flex-start}}
+.creset{align-self:center}
+.bump{animation:bump .18s ease-out}
+@keyframes bump{40%{transform:scale(1.12)}}
+.float{position:absolute;z-index:2;font-weight:700;font-size:18px;color:#fff;pointer-events:none;transform:translate(-50%,-50%);animation:up .8s ease-out forwards;font-variant-numeric:tabular-nums}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+.rate{margin:2px 0 0;font-size:13px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+.buy{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);font:500 14px/1.2 Inter,sans-serif;cursor:pointer;text-align:left}
+.buy:hover:not(:disabled){border-color:var(--ink)}
+.buy:disabled{opacity:.45;cursor:not-allowed}
+.buy .cost{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap;font-size:13px}
+.toast{margin:0;min-height:1.4em;font-size:13px;font-weight:600;color:var(--link);text-align:center;transition:opacity .3s}
+@media (max-width:560px){.intro{grid-template-columns:minmax(0,1fr)}.clicker{width:min(100%,260px)}}
 h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0 0 8px}
 .role{font-size:19px;color:var(--mute);margin:0 0 24px}
 .intro p.lede{margin:0;max-width:36em;font-size:18px}
@@ -66,9 +77,13 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
   </div>
   <div class="clicker">
     <button class="sq" id="clickBtn" type="button" aria-label="Click to add one">
-      <span class="num" id="clicks" aria-live="polite">0</span>
+      <span class="num" id="clicks">0</span>
       <span class="lbl">clicks</span>
     </button>
+    <p class="rate" id="rate">+1 per click · 0 per sec</p>
+    <button class="buy" id="buyClick" type="button"><span>Upgrade click <span id="nextClick">(+1)</span></span><span class="cost" id="costClick">10</span></button>
+    <button class="buy" id="buyAuto" type="button"><span>Auto-clicker <span id="ownAuto">(0)</span></span><span class="cost" id="costAuto">25</span></button>
+    <p class="toast" id="toast" aria-live="polite"></p>
     <button class="creset" id="clickReset" type="button">Reset</button>
   </div>
 </section>
@@ -151,23 +166,53 @@ footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;font-si
   const copy=document.getElementById('copy'),msg=document.getElementById('copied');
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('oli@illinois.edu');msg.textContent='Email address copied.'}catch(e){msg.textContent='Copying is blocked here. The address is shown above.'}});
   document.getElementById('yr').textContent=new Date().getFullYear();
-  const out=document.getElementById('clicks');
-  let n=0;
-  try{n=parseInt(localStorage.getItem('oscar-clicks')||'0',10)||0}catch(e){}
-  const show=()=>{out.textContent=n.toLocaleString();try{localStorage.setItem('oscar-clicks',String(n))}catch(e){}};
-  show();
-  const sq=document.getElementById('clickBtn');
-  sq.addEventListener('click',e=>{
-    n++;show();
+  const out=document.getElementById('clicks'),sq=document.getElementById('clickBtn'),rate=document.getElementById('rate'),toast=document.getElementById('toast');
+  const bC=document.getElementById('buyClick'),bA=document.getElementById('buyAuto');
+  const MS=[50,100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,1000000];
+  const fresh=()=>({n:0,total:0,per:1,auto:0,ms:0});
+  let st=fresh();
+  try{const raw=localStorage.getItem('oscar-clicker');if(raw)st=Object.assign(fresh(),JSON.parse(raw));else{const old=parseInt(localStorage.getItem('oscar-clicks')||'0',10)||0;st.n=old;st.total=old}}catch(e){}
+  const costClick=()=>Math.floor(10*Math.pow(1.6,st.per-1));
+  const costAuto=()=>Math.floor(25*Math.pow(1.5,st.auto));
+  const fmt=v=>Math.floor(v).toLocaleString();
+  const save=()=>{try{localStorage.setItem('oscar-clicker',JSON.stringify(st))}catch(e){}};
+  let tt=0;
+  const say=t=>{toast.textContent=t;toast.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{toast.style.opacity=0},2600)};
+  const render=()=>{
+    out.textContent=fmt(st.n);
+    rate.textContent=`+${fmt(st.per)} per click · ${fmt(st.auto)} per sec`;
+    document.getElementById('costClick').textContent=fmt(costClick());
+    document.getElementById('costAuto').textContent=fmt(costAuto());
+    document.getElementById('ownAuto').textContent=`(${st.auto} owned)`;
+    bC.disabled=st.n<costClick();bA.disabled=st.n<costAuto();
+  };
+  const gain=v=>{
+    st.n+=v;st.total+=v;
+    while(st.ms<MS.length&&st.total>=MS[st.ms]){say(`Milestone: ${MS[st.ms].toLocaleString()} clicks!`);st.ms++}
+    render();save();
+  };
+  const fx=(x,y,v)=>{
     const r=sq.getBoundingClientRect();
-    const x=e.clientX&&e.clientY?e.clientX-r.left:r.width/2, y=e.clientX&&e.clientY?e.clientY-r.top:r.height/2;
     const size=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y))*2;
     const rp=document.createElement('span');rp.className='ripple';
     rp.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
-    sq.appendChild(rp);rp.addEventListener('animationend',()=>rp.remove());
-    setTimeout(()=>rp.remove(),900);
+    sq.appendChild(rp);setTimeout(()=>rp.remove(),900);
+    const f=document.createElement('span');f.className='float';f.textContent='+'+fmt(v);
+    f.style.cssText=`left:${x}px;top:${y}px`;
+    sq.appendChild(f);setTimeout(()=>f.remove(),900);
+    out.classList.remove('bump');void out.offsetWidth;out.classList.add('bump');
+  };
+  sq.addEventListener('click',e=>{
+    const r=sq.getBoundingClientRect();
+    const real=e.clientX||e.clientY;
+    const x=real?e.clientX-r.left:r.width/2,y=real?e.clientY-r.top:r.height/2;
+    gain(st.per);fx(x,y,st.per);
   });
-  document.getElementById('clickReset').addEventListener('click',()=>{n=0;show()});
+  bC.addEventListener('click',()=>{const c=costClick();if(st.n<c)return;st.n-=c;st.per++;say(`Upgraded: +${st.per} per click`);render();save()});
+  bA.addEventListener('click',()=>{const c=costAuto();if(st.n<c)return;st.n-=c;st.auto++;say(`Auto-clicker bought: ${st.auto} per sec`);render();save()});
+  const autoTimer=setInterval(()=>{if(st.auto>0)gain(st.auto)},1000);
+  document.getElementById('clickReset').addEventListener('click',()=>{st=fresh();say('Reset');render();save()});
+  render();
 }
 </script>
 </body>
