@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oscar's Portfolio</title>
-<meta name="claude:search" content="A minimal, professional personal portfolio website for Oscar Li, a game developer. Plain typographic layout with a name heading, a short introduction, a ruled list of projects, including a team game, linking to GitHub, an about section, contact details and a small square clicker game beside the name with a white ripple on each click, upgrades, auto-clickers and milestones. Black text on white with a single dark blue for links; similar to a simple resume or CV website.">
+<meta name="claude:search" content="A minimal, professional personal portfolio website for Oscar Li, a game developer. Plain typographic layout with a name heading, a short introduction, a skills list, a ruled list of projects, including a team game, linking to GitHub, an about section, contact details and a small square clicker game beside the name with a white ripple on each click, upgrades, auto-clickers and milestones. Black text on white with a single dark blue for links; similar to a simple resume or CV website.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -64,8 +64,9 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
 <header>
   <span class="brand">Oscar Li</span>
   <nav aria-label="Main">
-    <a href="#work">Work</a>
     <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#work">Work</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
@@ -101,25 +102,47 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
 .status{font-size:14px;color:var(--mute);white-space:nowrap}
 .list p{margin:6px 0 8px;color:var(--mute);max-width:36em}
 .list a{font-size:15px;font-weight:500}
-.list p.mine{color:var(--ink);margin-top:0}
+.list p.mine,.list p.tech{color:var(--ink);margin-top:0}
 .sec p{margin:0 0 14px;max-width:36em}
+.skills{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px 32px;align-items:baseline}
+.skills dt{color:var(--mute);font-size:15px}
+.skills dd{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.skills span{border:1px solid var(--rule);border-radius:6px;padding:4px 10px;font-size:15px;white-space:nowrap}
 .facts{margin:20px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 32px;font-size:16px}
 .facts dt{color:var(--mute)}
 .facts dd{margin:0}
-@media (max-width:640px){.sec{grid-template-columns:minmax(0,1fr);gap:14px}.facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dd{margin-bottom:10px}}
+@media (max-width:640px){.skills{grid-template-columns:minmax(0,1fr);gap:6px}.skills dd{margin-bottom:10px}.sec{grid-template-columns:minmax(0,1fr);gap:14px}.facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dd{margin-bottom:10px}}
 </style>
+<section class="sec" id="about">
+  <h2>About</h2>
+  <div>
+    <p>I have always loved video games. I wanted to try and learn programming so that one day I could make my own games. I hope that one day, I can make that dream come true.</p>
+  </div>
+</section>
+
+<section class="sec" id="skills">
+  <h2>Skills</h2>
+  <dl class="skills">
+    <dt>Languages</dt><dd><span>Java</span><span>JavaScript</span><span>Python</span><span>HTML</span><span>CSS</span></dd>
+    <dt>Game development</dt><dd><span>Godot</span><span>Blender 3D modeling</span></dd>
+    <dt>Tools</dt><dd><span>GitHub</span></dd>
+  </dl>
+</section>
+
 <section class="sec" id="work">
   <h2>Work</h2>
   <ul class="list">
     <li>
       <div class="row"><h3>Urbania</h3><span class="status">Team project · On hiatus</span></div>
       <p>A fantasy RPG set on the University of Illinois Urbana-Champaign campus, built in Godot with my team.</p>
+      <p class="tech"><strong>Built with:</strong> Godot</p>
       <p class="mine"><strong>My role:</strong> the 3D assets and their placement on the world map.</p>
       <a href="https://github.com/CS196Illinois/FA26-Group13">View source on GitHub</a>
     </li>
     <li>
       <div class="row"><h3>UIUC Campus Map</h3><span class="status">Web app</span></div>
       <p>A map of the University of Illinois Urbana-Champaign campus, made for students, staff and anyone living in Urbana-Champaign.</p>
+      <p class="tech"><strong>Built with:</strong> TypeScript, HTML, CSS and JSON. Includes a server, data scripts, tests, dark mode and a phone layout. Hosted on Vercel.</p>
       <a href="https://uiuc-campus-map.vercel.app/">Open the app</a>
     </li>
     <li>
@@ -130,18 +153,7 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
   </ul>
 </section>
 
-<section class="sec" id="about">
-  <h2>About</h2>
-  <div>
-    <p>I am a game developer who learns by building.</p>
-    <dl class="facts">
-      <dt>Focus</dt><dd>Game development</dd>
-      <dt>Engine</dt><dd>Godot</dd>
-      <dt>Role</dt><dd>3D assets and world map placement</dd>
-      <dt>Tools</dt><dd>Git, GitHub</dd>
-    </dl>
-  </div>
-</section>
+
 
 <style>
 .contact dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 32px}
