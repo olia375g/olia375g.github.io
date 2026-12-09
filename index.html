@@ -50,7 +50,7 @@ header nav a:hover{color:var(--ink)}
 @keyframes bump{40%{transform:scale(1.12)}}
 .float{position:absolute;z-index:2;font-weight:700;font-size:18px;color:#fff;pointer-events:none;transform:translate(-50%,-50%);animation:up .8s ease-out forwards;font-variant-numeric:tabular-nums}
 @keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
-.rate{margin:2px 0 0;font-size:13px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+.rate{margin:0;font-size:13px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
 .buy{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);font:500 14px/1.2 Inter,sans-serif;cursor:pointer;text-align:left}
 .buy:hover:not(:disabled){border-color:var(--ink)}
 .buy:disabled{opacity:.45;cursor:not-allowed}
@@ -73,7 +73,7 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
   <div>
   <h1>Oscar Li</h1>
   <p class="role">Game developer</p>
-  <p class="lede">I build games and the code behind them. I am currently building Urbania, a fantasy RPG set on the UIUC campus, in Godot with my CS 196 team. My projects and source code are available on <a href="https://github.com/olia375g">GitHub</a>.</p>
+  <p class="lede">I build games and the code behind them. I am currently building Urbania, a fantasy RPG set on the UIUC campus, in Godot with my team. My projects and source code are available on <a href="https://github.com/olia375g">GitHub</a>.</p>
   </div>
   <div class="clicker">
     <button class="sq" id="clickBtn" type="button" aria-label="Click to add one">
@@ -81,6 +81,8 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
       <span class="lbl">clicks</span>
     </button>
     <p class="rate" id="rate">+1 per click · 0 per sec</p>
+    <p class="rate" id="taps">Total clicked: 0</p>
+    <p class="rate" id="earned">Total clicks: 0</p>
     <button class="buy" id="buyClick" type="button"><span>Upgrade click <span id="nextClick">(+1)</span></span><span class="cost" id="costClick">10</span></button>
     <button class="buy" id="buyAuto" type="button"><span>Auto-clicker <span id="ownAuto">(0)</span></span><span class="cost" id="costAuto">25</span></button>
     <p class="toast" id="toast" aria-live="polite"></p>
@@ -110,8 +112,8 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
   <h2>Work</h2>
   <ul class="list">
     <li>
-      <div class="row"><h3>Urbania</h3><span class="status">Team project · In progress</span></div>
-      <p>A fantasy RPG set on the University of Illinois Urbana-Champaign campus, built in Godot by my CS 196 team. Development is ongoing and the source code is public.</p>
+      <div class="row"><h3>Urbania</h3><span class="status">Team project · On hiatus</span></div>
+      <p>A fantasy RPG set on the University of Illinois Urbana-Champaign campus, built in Godot with my team.</p>
       <p class="mine"><strong>My role:</strong> the 3D assets and their placement on the world map.</p>
       <a href="https://github.com/CS196Illinois/FA26-Group13">View source on GitHub</a>
     </li>
@@ -126,7 +128,7 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.025em;font-w
 <section class="sec" id="about">
   <h2>About</h2>
   <div>
-    <p>I am a game developer who learns by building. My current focus is Urbania, the Godot game my team is building in CS 196, which we are developing in the open on GitHub.</p>
+    <p>I am a game developer who learns by building.</p>
     <dl class="facts">
       <dt>Focus</dt><dd>Game development</dd>
       <dt>Engine</dt><dd>Godot</dd>
@@ -169,7 +171,7 @@ footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;font-si
   const out=document.getElementById('clicks'),sq=document.getElementById('clickBtn'),rate=document.getElementById('rate'),toast=document.getElementById('toast');
   const bC=document.getElementById('buyClick'),bA=document.getElementById('buyAuto');
   const MS=[50,100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,1000000];
-  const fresh=()=>({n:0,total:0,per:1,auto:0,ms:0});
+  const fresh=()=>({n:0,total:0,per:1,auto:0,ms:0,taps:0});
   let st=fresh();
   try{const raw=localStorage.getItem('oscar-clicker');if(raw)st=Object.assign(fresh(),JSON.parse(raw));else{const old=parseInt(localStorage.getItem('oscar-clicks')||'0',10)||0;st.n=old;st.total=old}}catch(e){}
   const costClick=()=>Math.floor(10*Math.pow(1.6,st.per-1));
@@ -181,6 +183,8 @@ footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;font-si
   const render=()=>{
     out.textContent=fmt(st.n);
     rate.textContent=`+${fmt(st.per)} per click · ${fmt(st.auto)} per sec`;
+    document.getElementById('taps').textContent=`Total clicked: ${fmt(st.taps)}`;
+    document.getElementById('earned').textContent=`Total clicks: ${fmt(st.total)}`;
     document.getElementById('costClick').textContent=fmt(costClick());
     document.getElementById('costAuto').textContent=fmt(costAuto());
     document.getElementById('ownAuto').textContent=`(${st.auto} owned)`;
@@ -206,7 +210,7 @@ footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;font-si
     const r=sq.getBoundingClientRect();
     const real=e.clientX||e.clientY;
     const x=real?e.clientX-r.left:r.width/2,y=real?e.clientY-r.top:r.height/2;
-    gain(st.per);fx(x,y,st.per);
+    st.taps++;gain(st.per);fx(x,y,st.per);
   });
   bC.addEventListener('click',()=>{const c=costClick();if(st.n<c)return;st.n-=c;st.per++;say(`Upgraded: +${st.per} per click`);render();save()});
   bA.addEventListener('click',()=>{const c=costAuto();if(st.n<c)return;st.n-=c;st.auto++;say(`Auto-clicker bought: ${st.auto} per sec`);render();save()});
